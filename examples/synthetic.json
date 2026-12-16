@@ -1,0 +1,40 @@
+{
+  "events": {
+    "round_start": [{"tick": 100}, {"tick": 560}, {"tick": 970}],
+    "round_freeze_end": [{"tick": 164}, {"tick": 624}],
+    "round_end": [
+      {"tick": 500, "winner": 2, "reason": "time_expired"},
+      {"tick": 920, "winner": "CT", "reason": 7}
+    ],
+    "round_officially_ended": [{"tick": 560}, {"tick": 560}, {"tick": 970}],
+    "player_spawn": [
+      {"tick": 80, "user_steamid": "101"},
+      {"tick": 100, "user_steamid": "202", "user_team_num": 3, "user_health": 100},
+      {"tick": 102, "user_steamid": "101", "user_team_num": 2, "user_health": 100},
+      {"tick": 563, "user_steamid": "101", "user_team_num": 3, "user_health": 100}
+    ],
+    "player_jump": [
+      {"tick": 190, "user_steamid": "101", "user_team_num": 2, "user_is_alive": true},
+      {"tick": 780, "user_steamid": "303", "user_team_num": 2},
+      {"tick": 995, "user_steamid": "101", "user_team_num": 3}
+    ],
+    "player_footstep": [
+      {"tick": 210, "user_steamid": "101", "user_team_num": 2},
+      {"tick": 560, "user_steamid": "202", "user_team_num": 2},
+      {"tick": 718, "user_steamid": "303", "user_team_num": 2}
+    ],
+    "player_hurt": [
+      {"tick": 228, "user_steamid": "202", "user_team_num": 3, "user_health": 100, "health": 72, "dmg_health": 28, "attacker_steamid": "101", "attacker_team_num": 2},
+      {"tick": 350, "user_steamid": "101", "user_team_num": 2, "user_health": 54, "health": 54, "dmg_health": 46, "attacker_steamid": "202", "attacker_team_num": 3},
+      {"tick": 500, "user_steamid": "101", "user_team_num": 2, "user_health": 54, "health": 0, "attacker_steamid": "202", "attacker_team_num": 3},
+      {"tick": 809, "user_steamid": "303", "user_team_num": 2, "user_health": 100, "health": 0, "dmg_health": 100, "attacker_steamid": "101", "attacker_team_num": 3}
+    ],
+    "player_death": [
+      {"tick": 503, "user_steamid": "101", "user_team_num": 2, "attacker_steamid": "202", "attacker_team_num": 3},
+      {"tick": 809, "user_steamid": "303", "user_team_num": 2, "attacker_steamid": "101", "attacker_team_num": 3}
+    ],
+    "item_pickup": [{"tick": 650, "user_steamid": "202", "user_team_num": 2}],
+    "item_equip": [{"tick": 168, "user_steamid": "101", "user_team_num": 2}],
+    "player_blind": []
+  }
+}

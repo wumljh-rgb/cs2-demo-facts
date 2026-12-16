@@ -1,0 +1,1217 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>CS2 Demo Facts · Timeline</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f6f5;
+        color: #172b2d;
+        font:
+          14px/1.55 system-ui,
+          "Microsoft YaHei",
+          sans-serif;
+        --line: #dbe4e2;
+        --green: #00735d;
+        --muted: #586e72;
+      }
+      main,
+      header > div {
+        max-width: 1150px;
+        margin: auto;
+        padding: 0 28px;
+      }
+      header {
+        background: #102e31;
+        color: white;
+      }
+      header > div,
+      .brand,
+      .controls,
+      .bar,
+      .title,
+      .nav,
+      .mark,
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header > div,
+      .title,
+      .bar,
+      .nav {
+        justify-content: space-between;
+      }
+      header > div {
+        min-height: 68px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+      }
+      .brand {
+        font-weight: 650;
+        letter-spacing: -0.3px;
+        font-size: 19px;
+      }
+      .logo {
+        width: 29px;
+        height: 29px;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+      }
+      .logo i {
+        display: block;
+        width: 4px;
+        height: 36%;
+        background: #83e6c2;
+        border-radius: 3px;
+      }
+      .logo i:nth-child(2) {
+        height: 90%;
+      }
+      .logo i:nth-child(3) {
+        height: 62%;
+      }
+      .logo i:nth-child(4) {
+        height: 26%;
+      }
+      button,
+      select,
+      .btn {
+        border: 1px solid #c8d6d4;
+        background: #fff;
+        color: inherit;
+        padding: 8px 13px;
+        border-radius: 7px;
+        cursor: pointer;
+        font: inherit;
+        line-height: 1.45;
+      }
+      button:hover,
+      select:hover,
+      .btn:hover {
+        border-color: var(--green);
+        background: #ebfaf4;
+        color: #0b453c;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      header button {
+        background: none;
+        border-color: #496366;
+        color: white;
+      }
+      .btn {
+        background: #a4f2d3;
+        color: #103933;
+        border-color: #a4f2d3;
+        font-weight: 600;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      .btn:focus-within {
+        outline: 3px solid #f9a954;
+        outline-offset: 2px;
+      }
+      input[type="file"] {
+        width: 1px;
+        height: 1px;
+        position: absolute;
+        opacity: 0;
+      }
+      .title {
+        margin: 31px 0 19px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 30px;
+        letter-spacing: -0.7px;
+        line-height: 1.3;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 16px;
+      }
+      p,
+      small,
+      .legend,
+      .nav {
+        color: var(--muted);
+      }
+      small,
+      .legend {
+        font-size: 12px;
+      }
+      #src {
+        font-size: 13px;
+        color: #00644f;
+        background: #ddf4e8;
+        padding: 5px 12px;
+        border-radius: 6px;
+      }
+      .card {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        box-shadow: 0 2px 4px #164a3a04;
+        overflow: hidden;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        margin-bottom: 18px;
+      }
+      .metric {
+        padding: 18px 21px;
+        border-right: 1px solid var(--line);
+      }
+      .metric:last-child {
+        border: 0;
+      }
+      .metric b {
+        display: block;
+        font-size: 30px;
+        line-height: 1.18;
+        font-weight: 620;
+        letter-spacing: -1px;
+        margin: 5px 0;
+      }
+      .metric b span {
+        font-size: 17px;
+        color: #6f8584;
+        letter-spacing: 0;
+        font-weight: 500;
+      }
+      .metric > span {
+        color: #4a6062;
+        font-weight: 550;
+      }
+      .metric:nth-child(3) b {
+        color: #a86118;
+      }
+      .metric:nth-child(4) b {
+        color: #036e5a;
+      }
+      .plot {
+        padding: 17px 21px 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      .legend {
+        gap: 14px;
+      }
+      .mark {
+        gap: 6px;
+      }
+      .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+        display: inline-block;
+      }
+      .inside {
+        --ink: #00745d;
+        --bg: #e2f6ee;
+      }
+      .boundary {
+        --ink: #ad6010;
+        --bg: #fff0da;
+      }
+      .outside {
+        --ink: #566972;
+        --bg: #eaf0f2;
+      }
+      .unresolved {
+        --ink: #7652b2;
+        --bg: #f0ecfc;
+      }
+      .dot {
+        background: var(--ink);
+      }
+      canvas {
+        width: 100%;
+        display: block;
+        height: 92px;
+        margin-top: 6px;
+      }
+      .filters {
+        padding: 14px 21px;
+        gap: 8px;
+        border-bottom: 1px solid var(--line);
+      }
+      .filters select {
+        max-width: 210px;
+        min-width: 108px;
+      }
+      .filters button {
+        margin-left: auto;
+      }
+      .check {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+        cursor: pointer;
+      }
+      .check input {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--green);
+      }
+      .tablewrap {
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+        text-align: left;
+        width: 100%;
+        white-space: nowrap;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+      th {
+        color: var(--muted);
+        background: #f6faf9;
+        font-size: 12px;
+        font-weight: 550;
+      }
+      th,
+      td {
+        padding: 12px 14px;
+        border-bottom: 1px solid #e5eceb;
+      }
+      td:first-child,
+      th:first-child {
+        padding-left: 21px;
+      }
+      td:last-child,
+      th:last-child {
+        padding-right: 21px;
+      }
+      td.code,
+      code {
+        font:
+          13px ui-monospace,
+          Consolas,
+          monospace;
+      }
+      td .tag {
+        color: var(--ink);
+        background: var(--bg);
+        display: inline-block;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 550;
+        padding: 3px 8px;
+      }
+      tr:hover td {
+        background: #f9fcfb;
+      }
+      .diff {
+        color: #a95509;
+        font-weight: 650;
+      }
+      .nav {
+        padding: 12px 21px;
+        font-size: 13px;
+      }
+      .nav button {
+        padding: 4px 12px;
+      }
+      .note {
+        padding: 17px 0 34px;
+        line-height: 1.85;
+        font-size: 13px;
+      }
+      .note p + p {
+        margin-top: 3px;
+      }
+      #error {
+        color: #a33c26;
+        margin-bottom: 14px;
+      }
+      #error:empty {
+        display: none;
+      }
+      .quiet {
+        color: #63787a;
+        font-size: 12px;
+      }
+      @media (max-width: 800px) {
+        .stats {
+          grid-template-columns: 1fr 1fr;
+        }
+        .metric {
+          padding: 13px 15px;
+          border-bottom: 1px solid var(--line);
+        }
+        .metric b {
+          font-size: 26px;
+        }
+        .metric:nth-child(2n) {
+          border-right: 0;
+        }
+        .metric:nth-child(n + 3) {
+          border-bottom: 0;
+        }
+        main,
+        header > div {
+          padding-left: 14px;
+          padding-right: 14px;
+        }
+        .filters,
+        .plot,
+        .nav {
+          padding: 12px;
+        }
+        .title {
+          margin-top: 20px;
+        }
+        h1 {
+          font-size: 25px;
+        }
+        .filters select {
+          flex: 1;
+        }
+        .controls {
+          gap: 6px;
+        }
+        .btn,
+        button,
+        select {
+          font-size: 13px;
+        }
+        .legend {
+          gap: 10px;
+        }
+      }
+
+      @media (max-width: 690px) {
+        .filters {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .filters select {
+          width: 100%;
+          max-width: none;
+          min-width: 0;
+          padding: 8px 6px;
+        }
+        .filters button {
+          font-size: 12px;
+        }
+        .check {
+          font-size: 12px;
+          gap: 2px;
+        }
+        thead {
+          display: none;
+        }
+        table,
+        tbody {
+          display: block;
+        }
+        tr {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 8px 5px;
+          padding: 13px 14px;
+          border-bottom: 1px solid var(--line);
+        }
+        tr td,
+        td:first-child,
+        td:last-child {
+          display: block;
+          padding: 0;
+          border: 0;
+          font-size: 12px;
+          overflow-wrap: anywhere;
+          white-space: normal;
+        }
+        td.code {
+          font-size: 12px;
+        }
+        td:before {
+          display: block;
+          content: attr(data-label);
+          font: 11px/1.6 system-ui;
+          color: var(--muted);
+        }
+        td:nth-child(2) {
+          grid-column: span 2;
+        }
+        td:nth-child(9) {
+          grid-column: span 2;
+        }
+        td[colspan] {
+          grid-column: 1/-1;
+        }
+        .nav {
+          gap: 6px;
+        }
+        .nav .controls button {
+          padding: 5px 8px;
+        }
+        .metric {
+          padding: 12px 11px;
+        }
+        .metric > span {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <div class="brand">
+          <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>CS2 Demo Facts
+        </div>
+        <div class="controls">
+          <button id="lang">English</button><button id="reset"></button
+          ><label class="btn"
+            ><span id="open"></span><input id="file" type="file" accept=".json,application/json"
+          /></label>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="title">
+        <div>
+          <h1 id="title"></h1>
+          <p id="subtitle"></p>
+        </div>
+        <span id="src"></span>
+      </div>
+      <p role="alert" id="error"></p>
+      <section class="stats card" id="stats"></section>
+      <section class="card">
+        <div class="plot">
+          <div class="bar">
+            <h2 id="hist"></h2>
+            <div class="legend" id="legend"></div>
+          </div>
+          <canvas id="chart"></canvas>
+        </div>
+        <div class="filters controls">
+          <select id="player"></select
+          ><select id="window"></select
+          ><select id="status"></select
+          ><select id="type"></select>
+          <label class="check"><input type="checkbox" id="diff" /><span id="only"></span></label>
+          <button id="clear"></button>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr id="fields"></tr>
+            </thead>
+            <tbody id="list"></tbody>
+          </table>
+        </div>
+        <div class="nav">
+          <span id="result" aria-live="polite"></span>
+          <div class="controls"><button id="prev"></button><button id="next"></button></div>
+        </div>
+      </section>
+      <div class="note">
+        <p id="help"></p>
+        <p id="privacy"></p>
+      </div>
+    </main>
+    <script id="sample" type="application/json">
+      {
+        "schema": "cs2facts/v1",
+        "source": "tables",
+        "tick_rate": null,
+        "tables": {
+          "round_start": 3,
+          "round_freeze_end": 2,
+          "round_end": 2,
+          "round_officially_ended": 3,
+          "player_spawn": 4,
+          "player_jump": 3,
+          "player_footstep": 3,
+          "player_blind": 0,
+          "item_pickup": 1,
+          "item_equip": 1,
+          "weapon_fire": null,
+          "weapon_reload": null,
+          "player_hurt": 4,
+          "player_death": 2,
+          "bomb_beginplant": null,
+          "bomb_abortplant": null,
+          "bomb_planted": null,
+          "bomb_begindefuse": null,
+          "bomb_abortdefuse": null,
+          "bomb_defused": null,
+          "bomb_exploded": null
+        },
+        "summary": {
+          "windows": 3,
+          "with_bounds": 2,
+          "markers": 10,
+          "repeated_marker_rows": 1,
+          "events": 18,
+          "players": 3,
+          "by_status": { "inside": 12, "boundary": 3, "outside": 2, "unresolved": 1 },
+          "user_id_unresolved": 0,
+          "health_comparable": 4,
+          "health_differences": 3,
+          "ignored_tables": 0
+        },
+        "windows": [
+          { "index": 1, "start": 100, "next_start": 560, "end": 500, "freeze_end": 164, "issues": [] },
+          { "index": 2, "start": 560, "next_start": 970, "end": 920, "freeze_end": 624, "issues": [] },
+          {
+            "index": 3,
+            "start": 970,
+            "next_start": null,
+            "end": null,
+            "freeze_end": null,
+            "issues": ["missing_end", "missing_freeze"]
+          }
+        ],
+        "markers": [
+          { "tick": 100, "type": "round_start", "row": 0 },
+          { "tick": 164, "type": "round_freeze_end", "row": 0 },
+          {
+            "tick": 500,
+            "type": "round_end",
+            "row": 0,
+            "winner_side": "T",
+            "reason_code": null,
+            "reason": "time_expired"
+          },
+          { "tick": 560, "type": "round_officially_ended", "row": 0 },
+          { "tick": 560, "type": "round_officially_ended", "row": 1 },
+          { "tick": 560, "type": "round_start", "row": 1 },
+          { "tick": 624, "type": "round_freeze_end", "row": 1 },
+          {
+            "tick": 920,
+            "type": "round_end",
+            "row": 1,
+            "winner_side": "CT",
+            "reason_code": 7,
+            "reason": "unknown"
+          },
+          { "tick": 970, "type": "round_officially_ended", "row": 2 },
+          { "tick": 970, "type": "round_start", "row": 2 }
+        ],
+        "events": [
+          {
+            "tick": 80,
+            "type": "player_spawn",
+            "row": 0,
+            "window": null,
+            "status": "outside",
+            "phase": "unknown",
+            "offset_ticks": null,
+            "offset_seconds": null,
+            "roles": {
+              "user": { "player": "P001", "side": "unknown", "health": null, "is_alive": null }
+            },
+            "data": {}
+          },
+          {
+            "tick": 100,
+            "type": "player_spawn",
+            "row": 1,
+            "window": null,
+            "status": "boundary",
+            "phase": "unknown",
+            "offset_ticks": null,
+            "offset_seconds": null,
+            "roles": { "user": { "player": "P002", "side": "CT", "health": 100, "is_alive": null } },
+            "data": {}
+          },
+          {
+            "tick": 102,
+            "type": "player_spawn",
+            "row": 2,
+            "window": 1,
+            "status": "inside",
+            "phase": "before_freeze_end",
+            "offset_ticks": -62,
+            "offset_seconds": null,
+            "roles": { "user": { "player": "P001", "side": "T", "health": 100, "is_alive": null } },
+            "data": {}
+          },
+          {
+            "tick": 168,
+            "type": "item_equip",
+            "row": 0,
+            "window": 1,
+            "status": "inside",
+            "phase": "from_freeze_end",
+            "offset_ticks": 4,
+            "offset_seconds": null,
+            "roles": { "user": { "player": "P001", "side": "T", "health": null, "is_alive": null } },
+            "data": {}
+          },
+          {
+            "tick": 190,
+            "type": "player_jump",
+            "row": 0,
+            "window": 1,
+            "status": "inside",
+            "phase": "from_freeze_end",
+            "offset_ticks": 26,
+            "offset_seconds": null,
+            "roles": { "user": { "player": "P001", "side": "T", "health": null, "is_alive": true } },
+            "data": {}
+          },
+          {
+            "tick": 210,
+            "type": "player_footstep",
+            "row": 0,
+            "window": 1,
+            "status": "inside",
+            "phase": "from_freeze_end",
+            "offset_ticks": 46,
+            "offset_seconds": null,
+            "roles": { "user": { "player": "P001", "side": "T", "health": null, "is_alive": null } },
+            "data": {}
+          },
+          {
+            "tick": 228,
+            "type": "player_hurt",
+            "row": 0,
+            "window": 1,
+            "status": "inside",
+            "phase": "from_freeze_end",
+            "offset_ticks": 64,
+            "offset_seconds": null,
+            "roles": {
+              "user": { "player": "P002", "side": "CT", "health": 100, "is_alive": null },
+              "attacker": { "player": "P001", "side": "T", "health": null, "is_alive": null }
+            },
+            "data": { "health": 72, "dmg_health": 28, "health_differs": true }
+          },
+          {
+            "tick": 350,
+            "type": "player_hurt",
+            "row": 1,
+            "window": 1,
+            "status": "inside",
+            "phase": "from_freeze_end",
+            "offset_ticks": 186,
+            "offset_seconds": null,
+            "roles": {
+              "user": { "player": "P001", "side": "T", "health": 54, "is_alive": null },
+              "attacker": { "player": "P002", "side": "CT", "health": null, "is_alive": null }
+            },
+            "data": { "health": 54, "dmg_health": 46, "health_differs": false }
+          },
+          {
+            "tick": 500,
+            "type": "player_hurt",
+            "row": 2,
+            "window": null,
+            "status": "boundary",
+            "phase": "unknown",
+            "offset_ticks": null,
+            "offset_seconds": null,
+            "roles": {
+              "user": { "player": "P001", "side": "T", "health": 54, "is_alive": null },
+              "attacker": { "player": "P002", "side": "CT", "health": null, "is_alive": null }
+            },
+            "data": { "health": 0, "dmg_health": null, "health_differs": true }
+          },
+          {
+            "tick": 503,
+            "type": "player_death",
+            "row": 0,
+            "window": null,
+            "status": "outside",
+            "phase": "unknown",
+            "offset_ticks": null,
+            "offset_seconds": null,
+            "roles": {
+              "user": { "player": "P001", "side": "T", "health": null, "is_alive": null },
+              "attacker": { "player": "P002", "side": "CT", "health": null, "is_alive": null },
+              "assister": { "player": null, "side": "unknown", "health": null, "is_alive": null }
+            },
+            "data": {}
+          },
+          {
+            "tick": 560,
+            "type": "player_footstep",
+            "row": 1,
+            "window": null,
+            "status": "boundary",
+            "phase": "unknown",
+            "offset_ticks": null,
+            "offset_seconds": null,
+            "roles": { "user": { "player": "P002", "side": "T", "health": null, "is_alive": null } },
+            "data": {}
+          },
+          {
+            "tick": 563,
+            "type": "player_spawn",
+            "row": 3,
+            "window": 2,
+            "status": "inside",
+            "phase": "before_freeze_end",
+            "offset_ticks": -61,
+            "offset_seconds": null,
+            "roles": { "user": { "player": "P001", "side": "CT", "health": 100, "is_alive": null } },
+            "data": {}
+          },
+          {
+            "tick": 650,
+            "type": "item_pickup",
+            "row": 0,
+            "window": 2,
+            "status": "inside",
+            "phase": "from_freeze_end",
+            "offset_ticks": 26,
+            "offset_seconds": null,
+            "roles": { "user": { "player": "P002", "side": "T", "health": null, "is_alive": null } },
+            "data": {}
+          },
+          {
+            "tick": 718,
+            "type": "player_footstep",
+            "row": 2,
+            "window": 2,
+            "status": "inside",
+            "phase": "from_freeze_end",
+            "offset_ticks": 94,
+            "offset_seconds": null,
+            "roles": { "user": { "player": "P003", "side": "T", "health": null, "is_alive": null } },
+            "data": {}
+          },
+          {
+            "tick": 780,
+            "type": "player_jump",
+            "row": 1,
+            "window": 2,
+            "status": "inside",
+            "phase": "from_freeze_end",
+            "offset_ticks": 156,
+            "offset_seconds": null,
+            "roles": { "user": { "player": "P003", "side": "T", "health": null, "is_alive": null } },
+            "data": {}
+          },
+          {
+            "tick": 809,
+            "type": "player_death",
+            "row": 1,
+            "window": 2,
+            "status": "inside",
+            "phase": "from_freeze_end",
+            "offset_ticks": 185,
+            "offset_seconds": null,
+            "roles": {
+              "user": { "player": "P003", "side": "T", "health": null, "is_alive": null },
+              "attacker": { "player": "P001", "side": "CT", "health": null, "is_alive": null },
+              "assister": { "player": null, "side": "unknown", "health": null, "is_alive": null }
+            },
+            "data": {}
+          },
+          {
+            "tick": 809,
+            "type": "player_hurt",
+            "row": 3,
+            "window": 2,
+            "status": "inside",
+            "phase": "from_freeze_end",
+            "offset_ticks": 185,
+            "offset_seconds": null,
+            "roles": {
+              "user": { "player": "P003", "side": "T", "health": 100, "is_alive": null },
+              "attacker": { "player": "P001", "side": "CT", "health": null, "is_alive": null }
+            },
+            "data": { "health": 0, "dmg_health": 100, "health_differs": true }
+          },
+          {
+            "tick": 995,
+            "type": "player_jump",
+            "row": 2,
+            "window": null,
+            "status": "unresolved",
+            "phase": "unknown",
+            "offset_ticks": null,
+            "offset_seconds": null,
+            "roles": { "user": { "player": "P001", "side": "CT", "health": null, "is_alive": null } },
+            "data": {}
+          }
+        ],
+        "marker_check": null
+      }
+    </script>
+    <script>
+      "use strict";
+      const el = (id) => document.getElementById(id);
+      const make = (name, text, cls) => {
+        const n = document.createElement(name);
+        n.textContent = text;
+        if (cls) n.className = cls;
+        return n;
+      };
+      let en = !navigator.language.toLowerCase().startsWith("zh"),
+        report,
+        local = false,
+        page = 0,
+        filtered = [],
+        serial = 0;
+      const t = (cn, eng) => (en ? eng : cn);
+      const states = ["inside", "boundary", "outside", "unresolved"],
+        palettes = ["#078469", "#dd8c32", "#7c929c", "#9470c5"];
+      const trState = (s) => t(["窗口内", "边界同刻", "窗口外", "归属未定"][states.indexOf(s)], s);
+      const roleNames = ["user", "attacker", "assister"],
+        filters = ["player", "window", "status", "type"],
+        perPage = 10;
+      const typeNames = [
+        "player_spawn",
+        "player_jump",
+        "player_footstep",
+        "player_blind",
+        "item_pickup",
+        "item_equip",
+        "weapon_fire",
+        "weapon_reload",
+        "player_hurt",
+        "player_death",
+        "bomb_beginplant",
+        "bomb_abortplant",
+        "bomb_planted",
+        "bomb_begindefuse",
+        "bomb_abortdefuse",
+        "bomb_defused",
+        "bomb_exploded",
+      ];
+      const validId = (id) => typeof id === "string" && /^P[0-9]{3,8}$/.test(id);
+      const isNum = (n) => Number.isInteger(n) && n >= 0 && n <= 2147483647;
+      function valid(r) {
+        if (
+          r?.schema !== "cs2facts/v1" ||
+          !Array.isArray(r.events) ||
+          !Array.isArray(r.windows) ||
+          !Array.isArray(r.markers) ||
+          r.events.length > 150000 ||
+          r.windows.length > 5000
+        )
+          return false;
+        if (
+          !r.windows.every(
+            (w, i) => w?.index === i + 1 && isNum(w.start) && (w.end === null || isNum(w.end)),
+          )
+        )
+          return false;
+        return r.events.every(
+          (e) =>
+            e &&
+            isNum(e.tick) &&
+            isNum(e.row) &&
+            states.includes(e.status) &&
+            typeNames.includes(e.type) &&
+            (e.status === "inside"
+              ? isNum(e.window) && e.window > 0 && e.window <= r.windows.length
+              : e.window === null) &&
+            e.data &&
+            e.roles?.user &&
+            roleNames.every((k) => {
+              const a = e.roles[k];
+              return (
+                a === undefined ||
+                (a &&
+                  (a.player === null || validId(a.player)) &&
+                  ["T", "CT", "unknown"].includes(a.side) &&
+                  (a.health === null || isNum(a.health)))
+              );
+            }) &&
+            (e.type !== "player_hurt" || e.data.health === null || isNum(e.data.health)),
+        );
+      }
+      const aliases = (e) => roleNames.map((k) => e.roles[k]?.player).filter(validId);
+      function opts(name, title, items, previous) {
+        const node = el(name);
+        node.setAttribute("aria-label", title);
+        node.replaceChildren(new Option(title, ""));
+        for (const [label, value] of items) node.add(new Option(label, value));
+        if (previous) node.value = previous;
+        if (node.selectedIndex < 0) node.selectedIndex = 0;
+      }
+      function populate(keep = false) {
+        document.documentElement.lang = en ? "en" : "zh-CN";
+        let labels = {
+          lang: t("English", "中文"),
+          reset: t("合成示例", "Load sample"),
+          open: t("打开本地报告", "Open report"),
+          title: t("回合事件时间线", "Round event timeline"),
+          subtitle: t(
+            "逐条核对事件所在的 Tick、玩家角色和生命值记录。",
+            "Inspect ticks, participant roles and health observations.",
+          ),
+          src: local
+            ? t("本地报告 · 离线", "Local report · Offline")
+            : t("合成示例 · 离线", "Synthetic sample · Offline"),
+          hist: t("事件分布", "Event distribution"),
+          only: t("仅生命值差异", "Health differences"),
+          clear: t("清除筛选", "Clear filters"),
+          prev: t("上一页", "Previous"),
+          next: t("下一页", "Next"),
+          help: t(
+            "窗口只收录严格位于唯一开始与结束标记之间的事件。编号按开始 Tick 排列，不代表正式回合。两列生命值来自不同字段，差异本身不能证明记录有误。",
+            "A window requires unique start and end markers and excludes both endpoints. Window numbers do not imply official rounds. Different health values alone do not indicate a bug.",
+          ),
+          privacy: t(
+            "仅打开本工具生成的完整 JSON 报告。文件在本地读取。P001 等代号仅在当前报告内有效。原表行号从 0 开始，同 Tick 的显示顺序不代表先后关系。",
+            "Open full JSON reports from this tool. Files stay local. Aliases apply only to this report. Rows are zero-based per table. Tied ticks have no causal ordering here.",
+          ),
+        };
+        for (const [k, v] of Object.entries(labels)) el(k).textContent = v;
+        const ev = report.events,
+          ids = [...new Set(ev.flatMap(aliases))].sort((a, b) => +a.slice(1) - +b.slice(1));
+        const ok = report.windows.filter((w) => w.end !== null).length,
+          dif = ev.filter(changed).length;
+        const comparisons = ev.filter(
+          (e) => e.type === "player_hurt" && e.data.health !== null && e.roles.user.health !== null,
+        ).length;
+        el("stats").replaceChildren();
+        for (const [label, value, denom, caption] of [
+          [
+            t("事件行", "Event rows"),
+            ev.length,
+            null,
+            ids.length + t(" 名可区分玩家", " player aliases"),
+          ],
+          [
+            t("边界明确的窗口", "Bounded windows"),
+            ok,
+            report.windows.length,
+            report.markers.length + t(" 条标记", " marker rows"),
+          ],
+          [
+            t("边界同刻事件", "On boundaries"),
+            ev.filter((e) => e.status === "boundary").length,
+            null,
+            t("保留原行，不归入窗口", "Kept without assignment"),
+          ],
+          [
+            t("生命值有差异", "Health differences"),
+            dif,
+            comparisons,
+            t("仅统计两列都存在的记录", "Both values present"),
+          ],
+        ]) {
+          const box = make("div", "", "metric"),
+            n = make("b", value.toLocaleString("en-US"));
+          if (denom !== null) n.append(make("span", " / " + denom.toLocaleString("en-US")));
+          box.append(make("span", label), n, make("small", caption));
+          el("stats").append(box);
+        }
+        el("legend").replaceChildren(
+          ...states.map((s) => {
+            let k = make("span", "", "mark");
+            k.append(make("i", "", "dot " + s), make("span", trState(s)));
+            return k;
+          }),
+        );
+        const old = keep ? filters.map((k) => el(k).value) : [];
+        opts(
+          "player",
+          t("全部玩家", "All players"),
+          ids.map((x) => [x, x]),
+          old[0],
+        );
+        opts(
+          "window",
+          t("全部窗口", "All windows"),
+          report.windows.map((w) => ["W" + w.index, w.index]),
+          old[1],
+        );
+        opts(
+          "status",
+          t("全部归属", "All statuses"),
+          states.map((s) => [trState(s), s]),
+          old[2],
+        );
+        opts(
+          "type",
+          t("全部事件", "All event types"),
+          [...new Set(ev.map((e) => e.type))].sort().map((s) => [s, s]),
+          old[3],
+        );
+        el("fields").replaceChildren(
+          ...[
+            "Tick",
+            t("事件 / 原表行", "Event / row"),
+            t("窗口", "Window"),
+            t("归属", "Status"),
+            t("主体 / 阵营", "User / side"),
+            t("发起者", "Attacker"),
+            t("协助者", "Assister"),
+            "health",
+            "user_health",
+          ].map((s) => make("th", s)),
+        );
+        if (!keep) el("diff").checked = false;
+        update(keep);
+      }
+      function changed(e) {
+        return (
+          e.type === "player_hurt" &&
+          e.data.health !== null &&
+          e.roles.user.health !== null &&
+          e.data.health !== e.roles.user.health
+        );
+      }
+      function update(keep = false) {
+        if (!keep) page = 0;
+        const [p, w, s, k] = filters.map((x) => el(x).value);
+        filtered = report.events.filter(
+          (e) =>
+            (!p || aliases(e).includes(p)) &&
+            (!w || e.window === +w) &&
+            (!s || e.status === s) &&
+            (!k || e.type === k) &&
+            (!el("diff").checked || changed(e)),
+        );
+        draw();
+        render();
+      }
+      function draw() {
+        const c = el("chart"),
+          d = window.devicePixelRatio || 1,
+          width = c.clientWidth,
+          h = 92;
+        c.width = Math.ceil(width * d);
+        c.height = Math.ceil(h * d);
+        const g = c.getContext("2d");
+        g.scale(d, d);
+        const all = report.events,
+          lo = all.reduce((a, e) => Math.min(a, e.tick), Infinity),
+          hi = all.reduce((a, e) => Math.max(a, e.tick), -1);
+        if (!all.length) return;
+        const n = Math.max(1, Math.min(116, Math.floor(width / 8))),
+          step = width / n;
+        const bins = Array.from({ length: n }, () => [0, 0, 0, 0]);
+        for (const e of filtered)
+          bins[Math.floor(((e.tick - lo) / (hi - lo + 1)) * n)][states.indexOf(e.status)]++;
+        const max = Math.max(1, ...bins.map((b) => b.reduce((s, x) => s + x, 0)));
+        g.fillStyle = "#e4edeb";
+        g.fillRect(0, 65, width, 1);
+        bins.forEach((b, i) => {
+          let y = 65;
+          b.forEach((v, j) => {
+            let bh = (56 * v) / max;
+            g.fillStyle = palettes[j];
+            g.fillRect(i * step, y - bh, Math.max(2, step - 2), bh);
+            y -= bh;
+          });
+        });
+        g.fillStyle = "#587174";
+        g.font = "11px monospace";
+        g.fillText("Tick " + lo, 0, 83);
+        g.textAlign = "right";
+        if (hi !== lo) g.fillText("Tick " + hi, width, 83);
+        c.setAttribute("aria-label", t("筛选事件数量 ", "Filtered events ") + filtered.length);
+      }
+      function render() {
+        const n = filtered.length,
+          start = page * perPage,
+          end = Math.min(start + perPage, n);
+        const list = el("list");
+        list.replaceChildren();
+        for (const e of filtered.slice(start, end)) {
+          const r = make("tr", ""),
+            u = e.roles.user,
+            a = make("td", e.type, "code");
+          a.append(make("span", " #" + e.row, "quiet"));
+          const tag = make("td", "");
+          tag.append(make("span", trState(e.status), "tag " + e.status));
+          const cls = changed(e) ? "diff" : "";
+          r.append(
+            make("td", e.tick, "code"),
+            a,
+            make("td", e.window ? "W" + e.window : "—"),
+            tag,
+            make("td", (u.player || "—") + " / " + (u.side === "unknown" ? "—" : u.side)),
+            make("td", e.roles.attacker?.player || "—"),
+            make("td", e.roles.assister?.player || "—"),
+            make("td", e.type === "player_hurt" ? (e.data.health ?? "—") : "—", cls),
+            make("td", u.health ?? "—", cls),
+          );
+          [...r.children].forEach((cell, i) => {
+            if (!cell.hasAttribute("colspan")) cell.dataset.label = el("fields").children[i].textContent;
+          });
+          list.append(r);
+        }
+        if (!n) {
+          const r = make("tr", ""),
+            td = make("td", t("没有符合当前筛选条件的事件。", "No matching events."));
+          td.colSpan = 9;
+          r.append(td);
+          list.append(r);
+        }
+        el("result").textContent = (n ? start + 1 : 0) + "–" + end + " / " + n + t(" 条事件", " events");
+        el("prev").disabled = !page;
+        el("next").disabled = end >= n;
+      }
+      function sample() {
+        serial++;
+        report = JSON.parse(el("sample").textContent);
+        local = false;
+        el("error").textContent = "";
+        populate();
+      }
+      el("file").onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        e.target.value = "";
+        const current = ++serial;
+        try {
+          if (f.size > 40 * 1024 * 1024) throw Error();
+          const r = JSON.parse(await f.text());
+          if (current !== serial) return;
+          if (!valid(r)) throw Error();
+          report = r;
+          local = true;
+          el("error").textContent = "";
+          populate();
+        } catch {
+          if (current === serial)
+            el("error").textContent = t(
+              "无法加载。请选择完整的 cs2facts/v1 JSON（最大 40 MiB）。当前显示的是上次加载的数据。",
+              "Load failed. Use full cs2facts/v1 JSON up to 40 MiB. Previous data remains visible.",
+            );
+        }
+      };
+      for (const name of [...filters, "diff"]) el(name).onchange = () => update();
+      el("lang").onclick = () => {
+        en = !en;
+        populate(true);
+      };
+      el("reset").onclick = sample;
+      el("clear").onclick = () => populate();
+      el("next").onclick = () => {
+        page++;
+        render();
+      };
+      el("prev").onclick = () => {
+        page--;
+        render();
+      };
+      window.addEventListener("resize", draw);
+      sample();
+    </script>
+  </body>
+</html>
